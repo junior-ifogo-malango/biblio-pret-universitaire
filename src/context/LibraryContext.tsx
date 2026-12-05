@@ -246,6 +246,7 @@ const STORAGE_KEY_EMPRUNTS = 'unilib_emprunts_v8';
 const STORAGE_KEY_NOTIFICATIONS = 'unilib_notifications_v8';
 const STORAGE_KEY_ROLE = 'unilib_role_v8';
 const STORAGE_KEY_DEMO_40_MIGRATED = 'unilib_demo_40_migrated';
+const STORAGE_KEY_LONG_RESUMES_MIGRATED = 'unilib_long_resumes_v2_migrated';
 
 export const addDaysToDate = (baseDateStr: string, days: number): string => {
   const parts = baseDateStr.split('-');
@@ -440,15 +441,31 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.map((o: Ouvrage) => {
-            // Si une couverture locale dédiée existe et que l'URL actuelle est vide ou openlibrary ou obsolète
-            if (LOCAL_COVERS_MAP[o.id] && (!o.coverUrl || o.coverUrl.includes('openlibrary.org') || !o.coverUrl.startsWith('/covers/'))) {
-              return { ...o, coverUrl: LOCAL_COVERS_MAP[o.id] };
-            }
-            return o;
+          const initialById = new Map(INITIAL_OUVRAGES.map(item => [item.id, item]));
+          const needsResumeMigration = localStorage.getItem(STORAGE_KEY_LONG_RESUMES_MIGRATED) !== '1';
+          const migrated = parsed.map((o: Ouvrage) => {
+            const seed = initialById.get(o.id);
+            const nextCoverUrl =
+              LOCAL_COVERS_MAP[o.id] && (!o.coverUrl || o.coverUrl.includes('openlibrary.org') || !o.coverUrl.startsWith('/covers/'))
+                ? LOCAL_COVERS_MAP[o.id]
+                : o.coverUrl;
+            const nextResume =
+              needsResumeMigration && seed && (!o.resume || o.resume.length < seed.resume.length)
+                ? seed.resume
+                : o.resume;
+            return {
+              ...o,
+              coverUrl: nextCoverUrl,
+              resume: nextResume
+            };
           });
+          if (needsResumeMigration) {
+            localStorage.setItem(STORAGE_KEY_LONG_RESUMES_MIGRATED, '1');
+          }
+          return migrated;
         }
       }
+      localStorage.setItem(STORAGE_KEY_LONG_RESUMES_MIGRATED, '1');
       return INITIAL_OUVRAGES;
     } catch {
       return INITIAL_OUVRAGES;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   BookOpen, 
@@ -36,6 +36,11 @@ export const BookDetailModal: React.FC = () => {
   const [newCopiesCount, setNewCopiesCount] = useState<number>(1);
   const [newTiroir, setNewTiroir] = useState('T1');
   const [newRangee, setNewRangee] = useState('R1');
+  const [isResumeExpanded, setIsResumeExpanded] = useState(false);
+
+  useEffect(() => {
+    setIsResumeExpanded(false);
+  }, [selectedOuvrage?.id]);
 
   if (!selectedOuvrage) return null;
 
@@ -106,9 +111,20 @@ export const BookDetailModal: React.FC = () => {
           {/* Summary */}
           <div className="space-y-1.5">
             <h4 className="font-bold uppercase tracking-wider text-slate-400 text-[10px]">Description & Référence</h4>
-            <p className="text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-              {selectedOuvrage.resume}
-            </p>
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100 space-y-2">
+              <p className={`text-slate-700 leading-relaxed ${!isResumeExpanded ? 'line-clamp-3' : ''}`}>
+                {selectedOuvrage.resume}
+              </p>
+              {selectedOuvrage.resume && selectedOuvrage.resume.trim().length > 180 && (
+                <button
+                  type="button"
+                  onClick={() => setIsResumeExpanded(prev => !prev)}
+                  className="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer inline-flex items-center"
+                >
+                  {isResumeExpanded ? 'Réduire le résumé' : 'Lire la suite...'}
+                </button>
+              )}
+            </div>
             <div className="flex items-center justify-between text-slate-400 text-[11px] px-1">
               <span>ISBN : <strong className="font-mono text-slate-700">{selectedOuvrage.isbn}</strong></span>
               <span>Pagination : {selectedOuvrage.pagination} pages</span>

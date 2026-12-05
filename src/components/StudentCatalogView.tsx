@@ -157,7 +157,12 @@ export const StudentCatalogView: React.FC<StudentCatalogViewProps> = ({
   const [sortBy, setSortBy] = useState<StudentSortOption>('added-order');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedStudentOuvrage, setSelectedStudentOuvrage] = useState<Ouvrage | null>(null);
+  const [isResumeExpanded, setIsResumeExpanded] = useState(false);
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+
+  useEffect(() => {
+    setIsResumeExpanded(false);
+  }, [selectedStudentOuvrage?.id]);
 
   // Nom affiché dans l'en-tête étudiant : prénom de l'adhérent s'il existe dans la liste, sinon partie avant le @
   const studentDisplayName = useMemo(() => {
@@ -1118,9 +1123,20 @@ export const StudentCatalogView: React.FC<StudentCatalogViewProps> = ({
                       <h4 className="font-bold uppercase tracking-wider text-slate-400 text-[11px]">
                         Résumé
                       </h4>
-                      <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                        {ow.resume}
-                      </p>
+                      <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100 space-y-2">
+                        <p className={`text-xs text-slate-700 leading-relaxed ${!isResumeExpanded ? 'line-clamp-3' : ''}`}>
+                          {ow.resume}
+                        </p>
+                        {ow.resume.trim().length > 180 && (
+                          <button
+                            type="button"
+                            onClick={() => setIsResumeExpanded(prev => !prev)}
+                            className="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer inline-flex items-center"
+                          >
+                            {isResumeExpanded ? 'Réduire le résumé' : 'Lire la suite...'}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
 
