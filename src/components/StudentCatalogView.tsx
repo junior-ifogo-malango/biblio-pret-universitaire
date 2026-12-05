@@ -387,10 +387,10 @@ export const StudentCatalogView: React.FC<StudentCatalogViewProps> = ({
             }`}
           />
 
-          {/* Drawer coulissant fixe à gauche : w-[260px], z-50 */}
+          {/* Drawer coulissant fixe à gauche : w-[280px], z-50 */}
           <div 
             onClick={(e) => e.stopPropagation()}
-            className={`fixed left-0 top-0 h-full w-[260px] z-50 transform transition-transform duration-250 ease-in-out flex flex-col justify-between shadow-2xl border-r border-white/10 ${
+            className={`fixed left-0 top-0 h-full w-[280px] z-50 transform transition-transform duration-250 ease-in-out flex flex-col justify-between shadow-2xl border-r border-white/10 ${
               mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
             style={{ backgroundColor: THEME.sidebar.bg, color: THEME.sidebar.text }}
@@ -434,9 +434,8 @@ export const StudentCatalogView: React.FC<StudentCatalogViewProps> = ({
                 )}
               </div>
 
-              {/* Trois options de menu */}
+              {/* Option de menu : Mon historique */}
               <nav className="p-3 space-y-1.5 text-[13px] flex-1">
-                {/* a) « Mon historique » */}
                 <button
                   type="button"
                   onClick={() => {
@@ -448,27 +447,28 @@ export const StudentCatalogView: React.FC<StudentCatalogViewProps> = ({
                   <History className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>Mon historique</span>
                 </button>
-
-                {/* b) « Accès Gestionnaire » */}
-                <button
-                  type="button"
-                  onClick={handleManagerAccessAction}
-                  className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer text-left"
-                >
-                  <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>Accès Gestionnaire</span>
-                </button>
               </nav>
             </div>
 
-            {/* c) « Se déconnecter » (en bas du drawer) */}
-            <div className="p-3 border-t border-white/10 text-[13px] shrink-0">
+            {/* Pied du drawer : « Accès Gestionnaire » (bouton bordé) à côté de « Se déconnecter » */}
+            <div className="p-3 border-t border-white/10 shrink-0 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleManagerAccessAction}
+                className="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border border-white/25 bg-white/5 hover:bg-white/15 hover:border-white/45 text-[11px] font-semibold text-slate-100 hover:text-white transition cursor-pointer"
+                title="Accès Gestionnaire"
+              >
+                <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="truncate">Accès Gestionnaire</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleStudentLogoutAction}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-rose-300 hover:text-white hover:bg-rose-500/20 transition cursor-pointer text-left"
+                className="shrink-0 flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border border-rose-400/25 bg-rose-500/10 hover:bg-rose-500/25 text-[11px] font-semibold text-rose-200 hover:text-white transition cursor-pointer"
+                title="Se déconnecter"
               >
-                <LogOut className="w-4 h-4 shrink-0 text-rose-400" />
+                <LogOut className="w-3.5 h-3.5 shrink-0 text-rose-400" />
                 <span>Se déconnecter</span>
               </button>
             </div>

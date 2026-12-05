@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Shield, AlertCircle, Loader2, Copy, Check, ExternalLink } from 'lucide-react';
+import { BookOpen, AlertCircle, Loader2, Copy, Check, ExternalLink } from 'lucide-react';
 import { ConnectedStudent, seConnecterGoogle, AuthResult } from '../services/authService';
 import { useLibrary } from '../context/LibraryContext';
 
@@ -8,7 +8,7 @@ interface StudentWelcomeViewProps {
 }
 
 export const StudentWelcomeView: React.FC<StudentWelcomeViewProps> = ({ onLoginSuccess }) => {
-  const { setIsManagerLoginOpen, adherents, allowedAcademicDomain, ensureStudentAdherent } = useLibrary();
+  const { adherents, allowedAcademicDomain, ensureStudentAdherent } = useLibrary();
   const [isConnecting, setIsConnecting] = useState(false);
   const [authError, setAuthError] = useState<{ message: string; code?: string; domainHint?: string } | null>(null);
   const [copiedDomain, setCopiedDomain] = useState(false);
@@ -160,18 +160,10 @@ export const StudentWelcomeView: React.FC<StudentWelcomeViewProps> = ({ onLoginS
         </div>
       </div>
 
-      {/* Pied de page avec lien gestionnaire discret */}
+      {/* Pied de page */}
       <footer className="py-6 text-center text-xs text-slate-500 border-t border-slate-200/60 bg-white">
-        <div className="max-w-md mx-auto px-4 flex items-center justify-between">
+        <div className="max-w-md mx-auto px-4 flex items-center justify-center">
           <span className="text-slate-400">Espace Étudiant & Lecteur</span>
-          <button
-            type="button"
-            onClick={() => setIsManagerLoginOpen(true)}
-            className="text-slate-500 hover:text-slate-800 text-xs font-medium flex items-center gap-1.5 hover:underline cursor-pointer"
-          >
-            <Shield className="w-3.5 h-3.5 text-slate-400" />
-            <span>Accès gestionnaire</span>
-          </button>
         </div>
       </footer>
     </div>
