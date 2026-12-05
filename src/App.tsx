@@ -161,6 +161,8 @@ const RootView: React.FC = () => {
         onScan={handleScanDetected}
       />
 
+      <BookDetailModal />
+
       <ExemplaireSheetModal
         exemplaire={scannedExemplaire}
         onClose={() => setScannedExemplaire(null)}
@@ -180,7 +182,6 @@ const RootView: React.FC = () => {
       <ScanLoanModal />
       <ScanReturnModal />
       <LoanReceiptModal />
-      <BookDetailModal />
       <NewBookModal />
       <MemberDetailModal />
       <ImportStudentsModal />

@@ -3,15 +3,7 @@ import {
   Search, 
   Plus, 
   BookOpen, 
-  MapPin, 
-  Layers, 
   Printer, 
-  QrCode, 
-  Camera,
-  CheckCircle2,
-  AlertCircle,
-  Lock,
-  Clock,
   BookPlus
 } from 'lucide-react';
 import { useLibrary } from '../context/LibraryContext';
@@ -271,155 +263,66 @@ export const BooksView: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
           {filteredOuvrages.map(ow => {
             const exList = getExemplairesByOuvrage(ow.id);
-            const activeCopies = exList;
-            const availableCopies = exList.filter(e => e.statut === 'DISPONIBLE');
-            const isAllLost = activeCopies.length > 0 && activeCopies.every(e => e.statut === 'PERDU');
-            const firstAvailable = availableCopies[0];
-            const firstAnyCopy = activeCopies[0];
+            const firstCopy = exList.find(e => e.statut === 'DISPONIBLE') || exList[0];
+            const tiroir = firstCopy?.emplacement?.tiroir ?? '—';
+            const rangee = firstCopy?.emplacement?.rangee ?? '—';
 
             return (
               <div
                 key={ow.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:border-amber-300 hover:shadow-md transition p-4 sm:p-5 flex flex-col justify-between overflow-hidden group min-w-0"
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:border-amber-300 hover:shadow-md transition p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden group min-w-0"
               >
-                {/* 1. Zone supérieure : Couverture à gauche (w-24/w-28), Texte à droite (flex-1 min-w-0) */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-4 min-w-0">
-                  {/* Couverture à gauche */}
-                  <div 
-                    onClick={() => setSelectedOuvrage(ow)}
-                    className="w-24 sm:w-28 shrink-0 self-center sm:self-start shadow-xs rounded-xl overflow-hidden cursor-pointer"
+                {/* Couverture cliquable pour ouvrir la fiche complète */}
+                <div
+                  onClick={() => setSelectedOuvrage(ow)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Ouvrir la fiche de ${ow.titre}`}
+                  title={ow.titre}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedOuvrage(ow);
+                    }
+                  }}
+                  className="w-full rounded-xl overflow-hidden shadow-xs cursor-pointer"
+                >
+                  <BookCover
+                    ouvrage={ow}
+                    size="md"
+                    onCacheCoverUrl={(url) => updateOuvrage(ow.id, { coverUrl: url })}
+                  />
+                </div>
+
+                {/* Emplacement : tiroir et numéro de rangée */}
+                <div className="text-center text-xs text-slate-600 font-medium font-mono truncate w-full px-1">
+                  Tiroir {tiroir} · Rangée {rangee}
+                </div>
+
+                {/* Deux boutons */}
+                <div className="flex flex-col gap-1.5 w-full">
+                  <button
+                    type="button"
+                    onClick={() => setActivePrintLabelsOuvrageId(ow.id)}
+                    className="h-9 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs min-w-0"
+                    title="Imprimer les étiquettes QR de cet ouvrage"
                   >
-                    <BookCover
-                      ouvrage={ow}
-                      size="sm"
-                      onCacheCoverUrl={(url) => updateOuvrage(ow.id, { coverUrl: url })}
-                    />
-                  </div>
+                    <Printer className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    <span className="truncate">Planche QR</span>
+                  </button>
 
-                  {/* Colonne de texte à droite : min-w-0 impératif anti-débordement */}
-                  <div className="flex-1 min-w-0 space-y-1">
-                    {/* Cote en petite étiquette & discipline */}
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="inline-flex items-center font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
-                        {ow.cote}
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-medium truncate">
-                        {ow.categorie}
-                      </span>
-                    </div>
-
-                    {/* Titre */}
-                    <h3 
-                      onClick={() => setSelectedOuvrage(ow)}
-                      className="font-bold font-serif text-sm sm:text-base text-slate-900 group-hover:text-amber-800 transition cursor-pointer line-clamp-2 leading-snug"
-                    >
-                      {ow.titre}
-                    </h3>
-
-                    {/* Auteur */}
-                    <p className="text-xs text-slate-600 font-medium truncate mt-0.5">
-                      {ow.auteur}
-                    </p>
-
-                    {/* Éditeur et Année */}
-                    <p className="text-[11px] text-slate-400 truncate">
-                      {ow.editeur} · {ow.anneeEdition}{ow.pagination ? ` (${ow.pagination} p.)` : ''}
-                    </p>
-
-                    {/* Résumé */}
-                    {ow.resume && (
-                      <p className="text-xs text-slate-500 line-clamp-2 mt-2 leading-relaxed bg-slate-50/70 p-2 rounded-lg border border-slate-100">
-                        {ow.resume}
-                      </p>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOuvrage(ow)}
+                    className="h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer shadow-xs min-w-0"
+                    title={`Consulter la fiche et les ${exList.length} exemplaires`}
+                  >
+                    <span className="truncate">Exemplaires ({exList.length})</span>
+                  </button>
                 </div>
-
-                {/* 2. Zone inférieure pleine largeur : Disponibilité puis Boutons */}
-                <div className="mt-4 pt-3 border-t border-slate-100 space-y-3 w-full min-w-0">
-                  {/* Disponibilité : pleine largeur de la carte, taille 12-13px, pas de grand cadre */}
-                  <div className="w-full min-w-0 text-[12px] sm:text-[13px] leading-tight">
-                    {!ow.empruntable ? (
-                      /* Sur place uniquement : gris bleuté ou bleu info sobre */
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-                        <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
-                        <span className="font-medium">Sur place uniquement</span>
-                        {firstAnyCopy && (
-                          <>
-                            <span className="text-slate-300">·</span>
-                            <span className="font-mono">{firstAnyCopy.emplacement.tiroir} / {firstAnyCopy.emplacement.rangee}</span>
-                            <span className="text-slate-300">·</span>
-                            <span className="font-mono">{activeCopies.length} ex.</span>
-                          </>
-                        )}
-                      </div>
-                    ) : availableCopies.length > 0 ? (
-                      /* Disponible (vert) : ● Disponible · T1 / R2 · 2/3 ex. */
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 border border-emerald-200/80">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                        <span className="font-medium">Disponible</span>
-                        <span className="text-emerald-400">·</span>
-                        <span className="font-mono">{firstAvailable?.emplacement.tiroir} / {firstAvailable?.emplacement.rangee}</span>
-                        <span className="text-emerald-400">·</span>
-                        <span className="font-mono">{availableCopies.length}/{activeCopies.length} ex.</span>
-                      </div>
-                    ) : isAllLost ? (
-                      /* Déclaré perdu (orange) : ● Déclaré perdu · T1 / R3 · 0/1 ex. */
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-orange-900 border border-orange-200">
-                        <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
-                        <span className="font-medium">Déclaré perdu</span>
-                        {firstAnyCopy && (
-                          <>
-                            <span className="text-orange-300">·</span>
-                            <span className="font-mono">{firstAnyCopy.emplacement.tiroir} / {firstAnyCopy.emplacement.rangee}</span>
-                          </>
-                        )}
-                        <span className="text-orange-300">·</span>
-                        <span className="font-mono">0/{activeCopies.length} ex.</span>
-                      </div>
-                    ) : (
-                      /* Indisponible (gris) */
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-                        <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
-                        <span className="font-medium">Indisponible</span>
-                        {firstAnyCopy && (
-                          <>
-                            <span className="text-slate-300">·</span>
-                            <span className="font-mono">{firstAnyCopy.emplacement.tiroir} / {firstAnyCopy.emplacement.rangee}</span>
-                          </>
-                        )}
-                        <span className="text-slate-300">·</span>
-                        <span className="font-mono">0/{activeCopies.length} ex.</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Boutons : pleine largeur de la carte en 2 colonnes égales (grid-cols-2, gap de 8px, h-9) */}
-                  <div className="grid grid-cols-2 gap-2 w-full pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setActivePrintLabelsOuvrageId(ow.id)}
-                      className="h-9 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs min-w-0"
-                      title="Imprimer les étiquettes QR de cet ouvrage"
-                    >
-                      <Printer className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                      <span className="truncate">Planche QR</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedOuvrage(ow)}
-                      className="h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer shadow-xs min-w-0"
-                      title={`Consulter la fiche et les ${exList.length} exemplaires`}
-                    >
-                      <span className="truncate">Exemplaires ({exList.length})</span>
-                    </button>
-                  </div>
-                </div>
-
               </div>
             );
           })}
