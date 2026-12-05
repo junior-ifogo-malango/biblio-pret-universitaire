@@ -71,9 +71,14 @@ export const BookCover: React.FC<BookCoverProps> = ({
   const advanceCascade = useCallback(async (currentStage: number) => {
     if (!isMounted.current) return;
 
-    // Si coverUrl commençant par /covers/ échoue (onError ou naturalWidth <= 10), conserver directement la couverture générée
+    // Si coverUrl local (/covers/ ou /assets/) échoue (onError ou naturalWidth <= 10), conserver directement la couverture générée
     const trimmed = initialCoverUrl?.trim() || '';
-    if (trimmed.startsWith('/covers/') || trimmed.startsWith('covers/')) {
+    if (
+      trimmed.startsWith('/covers/') ||
+      trimmed.startsWith('covers/') ||
+      trimmed.startsWith('/assets/') ||
+      trimmed.startsWith('assets/')
+    ) {
       setStage(2);
       setCurrentSrc(null);
       setStatus('generated_fallback');
@@ -108,8 +113,13 @@ export const BookCover: React.FC<BookCoverProps> = ({
     const startResolution = async () => {
       const trimmedUrl = initialCoverUrl ? initialCoverUrl.trim() : '';
 
-      // 1. Couverture locale /covers/ : acceptée DIRECTEMENT sans vérification API externe
-      if (trimmedUrl.startsWith('/covers/') || trimmedUrl.startsWith('covers/')) {
+      // 1. Couverture locale (/covers/ ou /assets/) : acceptée DIRECTEMENT sans vérification API externe
+      if (
+        trimmedUrl.startsWith('/covers/') ||
+        trimmedUrl.startsWith('covers/') ||
+        trimmedUrl.startsWith('/assets/') ||
+        trimmedUrl.startsWith('assets/')
+      ) {
         setStage(0);
         setCurrentSrc(trimmedUrl);
         setStatus('loading');

@@ -247,6 +247,7 @@ const STORAGE_KEY_NOTIFICATIONS = 'unilib_notifications_v8';
 const STORAGE_KEY_ROLE = 'unilib_role_v8';
 const STORAGE_KEY_DEMO_40_MIGRATED = 'unilib_demo_40_migrated';
 const STORAGE_KEY_LONG_RESUMES_MIGRATED = 'unilib_long_resumes_v2_migrated';
+const STORAGE_KEY_OW21_LOST_MIGRATED = 'unilib_ow21_lost_v1_migrated';
 
 export const addDaysToDate = (baseDateStr: string, days: number): string => {
   const parts = baseDateStr.split('-');
@@ -434,6 +435,14 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
     return newAdh;
   };
 
+  const needsOw21Migration = (() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_OW21_LOST_MIGRATED) !== '1';
+    } catch {
+      return false;
+    }
+  })();
+
   // Core Data
   const [ouvrages, setOuvrages] = useState<Ouvrage[]>(() => {
     try {
@@ -443,10 +452,10 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
         if (Array.isArray(parsed)) {
           const initialById = new Map(INITIAL_OUVRAGES.map(item => [item.id, item]));
           const needsResumeMigration = localStorage.getItem(STORAGE_KEY_LONG_RESUMES_MIGRATED) !== '1';
-          const migrated = parsed.map((o: Ouvrage) => {
+          const migrated: Ouvrage[] = parsed.map((o: Ouvrage) => {
             const seed = initialById.get(o.id);
             const nextCoverUrl =
-              LOCAL_COVERS_MAP[o.id] && (!o.coverUrl || o.coverUrl.includes('openlibrary.org') || !o.coverUrl.startsWith('/covers/'))
+              LOCAL_COVERS_MAP[o.id] && (!o.coverUrl || o.coverUrl.includes('openlibrary.org') || (!o.coverUrl.startsWith('/covers/') && !o.coverUrl.startsWith('/assets/')))
                 ? LOCAL_COVERS_MAP[o.id]
                 : o.coverUrl;
             const nextResume =
@@ -459,6 +468,12 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
               resume: nextResume
             };
           });
+          if (needsOw21Migration && !migrated.some((o: Ouvrage) => o.id === 'ow_21')) {
+            const ow21Seed = initialById.get('ow_21');
+            if (ow21Seed) {
+              migrated.push(ow21Seed);
+            }
+          }
           if (needsResumeMigration) {
             localStorage.setItem(STORAGE_KEY_LONG_RESUMES_MIGRATED, '1');
           }
@@ -477,13 +492,20 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
     try {
       const saved = localStorage.getItem(STORAGE_KEY_EXEMPLAIRES);
       const list = saved ? JSON.parse(saved) : INITIAL_EXEMPLAIRES;
-      return list.map((e: any) => ({
+      const mapped: Exemplaire[] = list.map((e: any) => ({
         id: e.id,
         ouvrageId: e.ouvrageId,
         codeQR: e.codeQR,
         emplacement: e.emplacement,
         statut: (e.statut === 'EN_REPARATION' || e.statut === 'DETRUIT') ? 'DISPONIBLE' : (e.statut || 'DISPONIBLE')
       }));
+      if (needsOw21Migration && !mapped.some(e => e.id === 'ex_2101')) {
+        const ex2101Seed = INITIAL_EXEMPLAIRES.find(e => e.id === 'ex_2101');
+        if (ex2101Seed) {
+          mapped.push(ex2101Seed);
+        }
+      }
+      return mapped;
     } catch {
       return INITIAL_EXEMPLAIRES;
     }
@@ -589,6 +611,15 @@ export const LibraryProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [isScanReturnOpen, setIsScanReturnOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
   const [loanDurationDays, setLoanDurationDays] = useState<number>(15);
+
+  // Mark one-time migration for ow_21 lost book as completed
+  useEffect(() => {
+    if (needsOw21Migration) {
+      try {
+        localStorage.setItem(STORAGE_KEY_OW21_LOST_MIGRATED, '1');
+      } catch {}
+    }
+  }, [needsOw21Migration]);
 
   // Global Ctrl+K / Cmd+K listener
   useEffect(() => {

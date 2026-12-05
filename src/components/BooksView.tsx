@@ -84,7 +84,7 @@ export const BooksView: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'available' | 'borrowed'>('all');
+  const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'available' | 'borrowed' | 'lost'>('all');
   const [sortBy, setSortBy] = useState<ManagerSortOption>('added-order');
   const [isBulkFillOpen, setIsBulkFillOpen] = useState(false);
 
@@ -109,9 +109,11 @@ export const BooksView: React.FC = () => {
 
       const exList = getExemplairesByOuvrage(ow.id);
       const availableCopies = exList.filter(e => e.statut === 'DISPONIBLE').length;
+      const lostCopies = exList.filter(e => e.statut === 'PERDU').length;
 
       if (availabilityFilter === 'available' && availableCopies === 0) return false;
       if (availabilityFilter === 'borrowed' && availableCopies > 0) return false;
+      if (availabilityFilter === 'lost' && lostCopies === 0) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -245,6 +247,7 @@ export const BooksView: React.FC = () => {
               <option value="all">Tous les ouvrages</option>
               <option value="available">Ayant des exemplaires disponibles</option>
               <option value="borrowed">Tous exemplaires empruntés</option>
+              <option value="lost">Exemplaires déclarés perdus</option>
             </select>
           </div>
         </div>
@@ -273,6 +276,7 @@ export const BooksView: React.FC = () => {
             const exList = getExemplairesByOuvrage(ow.id);
             const activeCopies = exList;
             const availableCopies = exList.filter(e => e.statut === 'DISPONIBLE');
+            const isAllLost = activeCopies.length > 0 && activeCopies.every(e => e.statut === 'PERDU');
             const firstAvailable = availableCopies[0];
             const firstAnyCopy = activeCopies[0];
 
@@ -361,6 +365,20 @@ export const BooksView: React.FC = () => {
                         <span className="font-mono">{firstAvailable?.emplacement.tiroir} / {firstAvailable?.emplacement.rangee}</span>
                         <span className="text-emerald-400">·</span>
                         <span className="font-mono">{availableCopies.length}/{activeCopies.length} ex.</span>
+                      </div>
+                    ) : isAllLost ? (
+                      /* Déclaré perdu (orange) : ● Déclaré perdu · T1 / R3 · 0/1 ex. */
+                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-orange-900 border border-orange-200">
+                        <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
+                        <span className="font-medium">Déclaré perdu</span>
+                        {firstAnyCopy && (
+                          <>
+                            <span className="text-orange-300">·</span>
+                            <span className="font-mono">{firstAnyCopy.emplacement.tiroir} / {firstAnyCopy.emplacement.rangee}</span>
+                          </>
+                        )}
+                        <span className="text-orange-300">·</span>
+                        <span className="font-mono">0/{activeCopies.length} ex.</span>
                       </div>
                     ) : (
                       /* Indisponible (gris) */

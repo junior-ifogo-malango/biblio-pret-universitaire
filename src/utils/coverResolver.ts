@@ -92,8 +92,13 @@ export const isValidStoredCoverUrl = (url?: string): boolean => {
     return false;
   }
 
-  // Accepte directement tout coverUrl commençant par /covers/ ou covers/
-  if (trimmed.startsWith('/covers/') || trimmed.startsWith('covers/')) {
+  // Accepte directement tout coverUrl commençant par /covers/, covers/, /assets/ ou assets/
+  if (
+    trimmed.startsWith('/covers/') ||
+    trimmed.startsWith('covers/') ||
+    trimmed.startsWith('/assets/') ||
+    trimmed.startsWith('assets/')
+  ) {
     return true;
   }
 

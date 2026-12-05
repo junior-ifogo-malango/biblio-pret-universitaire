@@ -31,6 +31,7 @@ export const LOCAL_COVERS_MAP: Record<string, string> = {
   ow_18: getLocalCoverPath('Introduction à la Philosophie des Sciences Karl Popper.jpg'),
   ow_19: getLocalCoverPath('Le Bon Usage Grammaire Fondamentale de la Langue Française Maurice Grevisse.png'),
   ow_20: getLocalCoverPath('Anatomie et Physiologie Humaine Elaine.jpg'),
+  ow_21: '/assets/aistudio/image_59d06bd9.png',
 };
 
 export const INITIAL_OUVRAGES: Ouvrage[] = [
@@ -338,6 +339,22 @@ export const INITIAL_OUVRAGES: Ouvrage[] = [
     empruntable: true,
     coverGradient: 'from-rose-950 to-pink-950',
     coverUrl: LOCAL_COVERS_MAP.ow_20
+  },
+  {
+    id: 'ow_21',
+    titre: 'Mathématiques : Les Fondamentaux L1',
+    auteur: 'Pierre Burg',
+    isbn: '978-2807327603',
+    editeur: 'De Boeck Supérieur',
+    anneeEdition: 2020,
+    categorie: 'Mathématiques & Physique',
+    cote: 'MATH-105',
+    pagination: 272,
+    resume: "Conçu spécialement pour les étudiants de première année universitaire scientifique, cet ouvrage présente l'ensemble des notions mathématiques indispensables à maîtriser en L1. Pierre Burg propose des rappels de cours synthétiques et rigoureux allant des fondements de l'analyse réelle à l'algèbre linéaire et aux nombres complexes. Des QCM d'évaluation placés au fil des chapitres permettent au lecteur de tester immédiatement sa compréhension des définitions et des théorèmes clés. Chaque module intègre des fiches de synthèse claires récapitulant les méthodes de résolution et les formules essentielles à retenir pour les examens. Plus de cent exercices progressifs intégralement corrigés et détaillés accompagnent pas à pas l'étudiant vers une maîtrise autonome des techniques mathématiques.",
+    empruntable: true,
+    coverGradient: 'from-rose-800 to-slate-900',
+    coverUrl: LOCAL_COVERS_MAP.ow_21,
+    sommaire: '1. Logique et raisonnements\n2. Nombres complexes\n3. Suites numériques\n4. Fonctions d\'une variable réelle\n5. Calcul intégral et équations différentielles\n6. Algèbre linéaire et matrices'
   }
 ];
 
@@ -382,7 +399,8 @@ export const INITIAL_EXEMPLAIRES: Exemplaire[] = [
   { id: 'ex_1901', ouvrageId: 'ow_19', codeQR: 'EX-1901', statut: 'DISPONIBLE', emplacement: { tiroir: 'T6', rangee: 'R4' } },
   { id: 'ex_1902', ouvrageId: 'ow_19', codeQR: 'EX-1902', statut: 'DISPONIBLE', emplacement: { tiroir: 'T6', rangee: 'R4' } },
   { id: 'ex_2001', ouvrageId: 'ow_20', codeQR: 'EX-2011', statut: 'DISPONIBLE', emplacement: { tiroir: 'T5', rangee: 'R4' } },
-  { id: 'ex_2002', ouvrageId: 'ow_20', codeQR: 'EX-2012', statut: 'DISPONIBLE', emplacement: { tiroir: 'T5', rangee: 'R4' } }
+  { id: 'ex_2002', ouvrageId: 'ow_20', codeQR: 'EX-2012', statut: 'DISPONIBLE', emplacement: { tiroir: 'T5', rangee: 'R4' } },
+  { id: 'ex_2101', ouvrageId: 'ow_21', codeQR: 'EX-2101', statut: 'PERDU', emplacement: { tiroir: 'T1', rangee: 'R3' } }
 ];
 
 export const INITIAL_ADHERENTS: Adherent[] = [
