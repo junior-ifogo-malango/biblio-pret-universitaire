@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, AlertCircle, Loader2 } from 'lucide-react';
-import { seConnecterGoogle, ConnectedStudent } from '../services/authService';
+import { X, AlertCircle, Loader2, Copy, Check, Mail, ArrowRight } from 'lucide-react';
+import { seConnecterGoogle, seConnecter, ConnectedStudent } from '../services/authService';
 import { useLibrary } from '../context/LibraryContext';
 
 interface StudentLoginModalProps {
@@ -9,6 +9,8 @@ interface StudentLoginModalProps {
   onLoginSuccess: (student: ConnectedStudent) => void;
 }
 
+const PRODUCTION_APP_URL = 'https://gestion-pret-bibliotheque.web.app/';
+
 export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
   isOpen,
   onClose,
@@ -16,12 +18,16 @@ export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
 }) => {
   const { adherents, allowedAcademicDomain, ensureStudentAdherent } = useLibrary();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
   const [isConnectingGoogle, setIsConnectingGoogle] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   if (!isOpen) return null;
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
+    setErrorCode(undefined);
     setIsConnectingGoogle(true);
     try {
       const result = await seConnecterGoogle(adherents, allowedAcademicDomain);
@@ -30,20 +36,49 @@ export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
           ensureStudentAdherent(result.student);
         }
         setErrorMsg(null);
+        setErrorCode(undefined);
         onLoginSuccess(result.student);
         onClose();
       } else {
         setErrorMsg(result.error || "Échec de l'authentification Google.");
+        setErrorCode(result.errorCode);
       }
     } catch (err: any) {
       setErrorMsg(err?.message || "Une erreur inattendue est survenue.");
+      setErrorCode(err?.code);
     } finally {
       setIsConnectingGoogle(false);
     }
   };
 
+  const handleEmailSignIn = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setErrorCode(undefined);
+    const result = seConnecter(emailInput, adherents, allowedAcademicDomain);
+    if (result.success && result.student) {
+      if (ensureStudentAdherent) {
+        ensureStudentAdherent(result.student);
+      }
+      setErrorMsg(null);
+      onLoginSuccess(result.student);
+      onClose();
+    } else {
+      setErrorMsg(result.error || "Veuillez saisir une adresse e-mail valide.");
+    }
+  };
+
+  const handleCopyProductionUrl = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(PRODUCTION_APP_URL);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 3000);
+    }
+  };
+
   const handleClose = () => {
     setErrorMsg(null);
+    setErrorCode(undefined);
     onClose();
   };
 
@@ -82,7 +117,7 @@ export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
                 Bibliothèque Universitaire
               </h3>
               <p className="text-xs text-slate-500">
-                Connectez-vous avec votre compte Google
+                Connectez-vous avec votre compte Google ou votre e-mail
               </p>
             </div>
           </div>
@@ -96,7 +131,29 @@ export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
         </div>
 
         <div className="p-6 space-y-4">
-          {errorMsg && (
+          {errorMsg && errorCode === 'auth/unauthorized-domain' && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-2 animate-in fade-in">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <p className="leading-snug font-medium">
+                  Pour tester l&apos;authentification, veuillez copier ce lien dans votre navigateur et ouvrir l&apos;application :
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 p-2 bg-white rounded-lg border border-amber-200 font-mono text-[10px] text-slate-800 break-all select-all">
+                <span>{PRODUCTION_APP_URL}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyProductionUrl}
+                  className="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-[10px] flex items-center gap-1 shrink-0 font-sans font-semibold transition cursor-pointer"
+                >
+                  {copiedUrl ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedUrl ? 'Copié' : 'Copier'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {errorMsg && errorCode !== 'auth/unauthorized-domain' && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 animate-in fade-in">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div className="leading-snug font-medium">
@@ -129,6 +186,37 @@ export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
               </>
             )}
           </button>
+
+          {/* Séparateur */}
+          <div className="relative flex items-center py-0.5">
+            <div className="flex-grow border-t border-slate-200" />
+            <span className="shrink-0 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              ou
+            </span>
+            <div className="flex-grow border-t border-slate-200" />
+          </div>
+
+          {/* Champ e-mail */}
+          <form onSubmit={handleEmailSignIn} className="space-y-2.5">
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="exemple@gmail.com"
+                required
+                className="w-full h-10 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+            >
+              <span>Se connecter par e-mail</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
         </div>
       </div>
     </div>

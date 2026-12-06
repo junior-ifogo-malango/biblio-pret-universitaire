@@ -179,12 +179,12 @@ export const seConnecterGoogle = async (
       rawMessage.toLowerCase().includes('not authorized to run this operation');
 
     if (isUnauthorizedDomain) {
-      console.warn("Domaine OAuth Firebase à autoriser :", currentHost);
+      console.warn("Domaine OAuth Firebase non autorisé :", currentHost);
       return {
         success: false,
         errorCode: 'auth/unauthorized-domain',
-        authorizedDomainHint: currentHost,
-        error: `Le domaine "${currentHost}" n'est pas encore autorisé pour OAuth dans la console Firebase. Vous pouvez vous connecter immédiatement via l'accès rapide ci-dessous ou ajouter ce domaine dans votre console Firebase.`
+        authorizedDomainHint: 'https://gestion-pret-bibliotheque.web.app/',
+        error: "Pour tester l'authentification, veuillez copier ce lien dans votre navigateur et ouvrir l'application : https://gestion-pret-bibliotheque.web.app/"
       };
     }
     if (code === 'auth/operation-not-allowed') {
